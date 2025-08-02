@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Input Data Sederhana</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f9;
+    }
+    h2 { color: #333; }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background-color: #45a049; }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th { background-color: #eee; }
+    #resultSearch { margin-top: 10px; font-weight: bold; color: blue; }
+    .clear-btn {
+      background-color: red;
+      margin-left: 10px;
+    }
+    .clear-btn:hover { background-color: darkred; }
+    .download-btn {
+      background-color: #007BFF;
+      margin-left: 10px;
+    }
+    .download-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h2>Nomor Box Pengambilan Barang E-Commerce Hypermart Citra Raya</h2>
+
+  <label>Input Huruf / Nomor:</label><br>
+  <input type="text" id="inputData" placeholder="Masukkan data...">
+  <button onclick="submitData()">Submit</button>
+  <button class="clear-btn" onclick="clearAll()">Hapus Semua Data</button>
+  <button class="download-btn" onclick="downloadCSV()">Download Excel</button>
+  <br><br>
+
+  <label>Cari Data:</label><br>
+  <input type="text" id="searchData" placeholder="Masukkan data untuk dicari...">
+  <button onclick="searchData()">Cari</button>
+  <p id="resultSearch"></p>
+
+  <table id="dataTable">
+    <tr>
+      <th>No</th>
+      <th>Data</th>
+      <th>Tanggal</th>
+    </tr>
+  </table>
+
+  <script>
+    let dataList = JSON.parse(localStorage.getItem('dataList')) || [];
+
+    updateTable(); // Tampilkan data yang tersimpan
+
+    function submitData() {
+      const input = document.getElementById('inputData').value.trim();
+      if (input === '') return alert('Harap masukkan data!');
+      
+      const tanggal = new Date().toLocaleDateString('id-ID');
+      dataList.push({ data: input, tanggal: tanggal });
+
+      localStorage.setItem('dataList', JSON.stringify(dataList));
+      updateTable();
+      document.getElementById('inputData').value = '';
+    }
+
+    function updateTable() {
+      const table = document.getElementById('dataTable');
+      table.innerHTML = `
+        <tr>
+          <th>No</th>
+          <th>Data</th>
+          <th>Tanggal</th>
+        </tr>
+      `;
+      dataList.forEach((item, index) => {
+        const row = table.insertRow();
+        row.insertCell(0).innerText = index + 1;
+        row.insertCell(1).innerText = item.data;
+        row.insertCell(2).innerText = item.tanggal;
+      });
+    }
+
+    function searchData() {
+      const keyword = document.getElementById('searchData').value.trim();
+      const result = dataList.findIndex(item => item.data === keyword);
+      const resultElement = document.getElementById('resultSearch');
+
+      if (result !== -1) {
+        resultElement.innerText = `Data "${keyword}" ada di nomor urut ${result + 1}`;
+      } else {
+        resultElement.innerText = `Data "${keyword}" tidak ditemukan.`;
+      }
+    }
+
+    function clearAll() {
+      if (confirm('Yakin ingin menghapus semua data?')) {
+        dataList = [];
+        localStorage.removeItem('dataList');
+        updateTable();
+        document.getElementById('resultSearch').innerText = '';
+      }
+    }
+
+    function downloadCSV() {
+      if (dataList.length === 0) {
+        alert('Tidak ada data untuk diunduh!');
+        return;
+      }
+
+      let csvContent = "No,Data,Tanggal\n";
+      dataList.forEach((item, index) => {
+        csvContent += `${index + 1},${item.data},${item.tanggal}\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Data_Input.csv';
+      link.click();
+    }
+  </script>
+</body>
+</html>
